@@ -1,2 +1,5 @@
 # Payroll.Engine
-Uma prova de conceito (PoC) de um motor de lançamentos e eálculos de eventos de folha de pagamento
+
+Uma Prova de Conceito (PoC) de um **Motor de Lançamentos e Cálculos de Eventos de Folha de Pagamento** de alta performance, projetado sob os princípios de Domain-Driven Design (DDD) e Clean Architecture no ecossistema **.NET**.
+
+O objetivo deste projeto é simular um cenário real de alta volumetria e complexidade fiscal/trabalhista, demonstrando como padrões de projeto clássicos resolvem gargalos de performance e escalabilidade de software.
