@@ -20,6 +20,9 @@ class Program
         // Instancia o motor (Infrastructure) e injeta no Caso de Uso (Application)
         var payrollCalculator = new PayrollCalculator(enterprise, listEmployee, listPaySlip);        
         var calculatePayrollUseCase = new CalculatePayrollUseCase(payrollCalculator);
+
+        // Executa o caso de uso
+        var listPaySlipCalculated = calculatePayrollUseCase.Execute();        
         
         Console.WriteLine();
         Console.WriteLine("=== PIPELINE EXECUTED SUCCESSFULLY ===");        
