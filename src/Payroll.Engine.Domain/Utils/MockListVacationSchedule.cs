@@ -5,7 +5,7 @@ namespace Payroll.Engine.Domain.Utils;
 /// </summary>
 public class MockListVacationSchedule
 {
-    private static List<VacationScheduleDto>? _listVacationSchedule;
+    private static List<VacationScheduleDto> _listVacationSchedule;
 
     public static List<VacationScheduleDto> ListVacationSchedule => _listVacationSchedule ??= Load();
 
@@ -49,7 +49,7 @@ public class MockListVacationSchedule
     /// Busca a programação de férias ativa do colaborador na competência (Mês/Ano) informada.
     /// Retorna <c>null</c> caso não exista programação agendada para o período.
     /// </summary>
-    public static VacationScheduleDto? GetDataVacationSchedule(int employeeId, DateTime referenceDate)
+    public static VacationScheduleDto GetDataVacationSchedule(int employeeId, DateTime referenceDate)
     {
         return ListVacationSchedule.FirstOrDefault(w => 
             w.EmployeeId == employeeId &&

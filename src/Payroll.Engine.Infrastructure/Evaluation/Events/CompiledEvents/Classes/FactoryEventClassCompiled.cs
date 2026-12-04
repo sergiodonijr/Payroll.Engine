@@ -15,6 +15,7 @@ public class FactoryEventClassCompiled(EPayrollEventCode eventCode, PayrollCalcu
     /// <exception cref="ArgumentOutOfRangeException">Disparada caso o código possua validação sintática positiva, mas falte o mapeamento físico correspondente.</exception>
     public override IEventClassCompiled CreaterInstanceEventClassCompiled()
     {
+        //TODO: IEventClassCompiled eventClassCompiled;
         IEventClassCompiled eventClassCompiled = null;
 
         switch (_eventCode)
