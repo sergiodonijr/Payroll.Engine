@@ -51,7 +51,14 @@ public class PayrollCalculator(
             // Pipeline sequencial de liquidação das rubricas do colaborador
             foreach (var paySlip in currentPaySlips)
             {
-                //TODO: Roteamento de cálculo para o roteador polimórfico (Fórmula dinâmica vs. Classe Compilada vs. Valor Fixo)                 
+                paySlip.EventReference = HelperPayrollCalculation.ToConversionHourAndDecimal(
+                        _enterprise,
+                        paySlip.EventCode,
+                        paySlip.EventReference,
+                        EPayrollConversionHourAndDecimal.HourToDecimal);
+
+                payrollCalculationDataDto.EmployeePaySlip = paySlip;
+
                 //TODO: Atualiza o estado financeiro diretamente na referência da lista em memória
             }
             
