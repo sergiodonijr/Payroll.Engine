@@ -5,3 +5,4 @@ global using Payroll.Engine.Domain.Constants;
 global using Payroll.Engine.Domain.Enums;
 global using Payroll.Engine.Domain.Utils;
 global using Payroll.Engine.Domain.Entities;
+global using Payroll.Engine.Domain.Dtos;
