@@ -26,6 +26,8 @@ public class EventCalculator(
     /// <returns>Um <see cref="ReturnEventCalculatorDto"/> consolidado com referência, valor e status de processamento.</returns>
     public ReturnEventCalculatorDto Calculate()
     {
+        Console.WriteLine($"=== CALCULATING EVENT { _eventCode } FOR EMPLOYEE { _employee.EmployeeId } ===");
+
         EventEnterprise = _enterprise.ListPayrollEvent
             .Where(w => w.EventCode == _eventCode)
             .FirstOrDefault();
@@ -39,6 +41,8 @@ public class EventCalculator(
         // Guarda Antecipada (State Tracking): preserva valores fixados manualmente ou eventos sem fórmula
         if (EventEnterprise.CalculationType == ECalculationType.NoFormula || (_paySlip.IsReferenceChanged && _paySlip.IsValueChanged))
         {
+            Console.WriteLine($"=== SKIPPING CALCULATION FOR EVENT { _eventCode } FOR EMPLOYEE { _employee.EmployeeId } ===");
+
             ReturnEventCalculator.Reference = HelperPayrollCalculation.PayrollRoundValue(_paySlip.EventReference);
             ReturnEventCalculator.Value = HelperPayrollCalculation.PayrollRoundValue(_paySlip.EventValue);
             ReturnEventCalculator.IsProcessed = true;
@@ -57,7 +61,7 @@ public class EventCalculator(
                 ExecuteFormulaCalculation();
                 break;
 
-            default:
+            default:                
                 NoProcessedEvent();
                 break;
         }
@@ -86,6 +90,8 @@ public class EventCalculator(
     /// </summary>
     private void ExecuteCompiledCalculation()
     {
+        Console.WriteLine($"=== EXECUTING COMPILED CALCULATION FOR EVENT { _eventCode } FOR EMPLOYEE { _employee.EmployeeId } ===");
+
         // Instancia a fachada do ciclo de vida passando o token e o Parameter Object de contexto
         var eventClassCompiled = new EventClassCompiled(_eventCode, _payrollCalculationData);
 
@@ -95,6 +101,8 @@ public class EventCalculator(
 
     private void ExecuteFormulaCalculation()
     {
+        Console.WriteLine($"=== EXECUTING FORMULA CALCULATION FOR EVENT { _eventCode } FOR EMPLOYEE { _employee.EmployeeId } ==="); 
+
         ReturnEventCalculator.Reference = _paySlip.IsReferenceChanged 
             ? _paySlip.EventReference 
             : 0m; 
@@ -108,6 +116,8 @@ public class EventCalculator(
 
     private void NoProcessedEvent()
     {
+        Console.WriteLine($"=== NO CALCULATION FOR EVENT { _eventCode } FOR EMPLOYEE { _employee.EmployeeId } ===");
+        
         ReturnEventCalculator.Reference = _paySlip.EventReference;
         ReturnEventCalculator.Value = _paySlip.EventValue;
         ReturnEventCalculator.IsProcessed = false;        

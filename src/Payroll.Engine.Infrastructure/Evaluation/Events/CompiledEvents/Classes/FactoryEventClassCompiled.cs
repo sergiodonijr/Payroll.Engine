@@ -15,15 +15,15 @@ public class FactoryEventClassCompiled(EPayrollEventCode eventCode, PayrollCalcu
     /// <exception cref="ArgumentOutOfRangeException">Disparada caso o código possua validação sintática positiva, mas falte o mapeamento físico correspondente.</exception>
     public override IEventClassCompiled CreaterInstanceEventClassCompiled()
     {
-        //TODO: IEventClassCompiled eventClassCompiled;
+        IEventClassCompiled eventClassCompiled = null;
 
         switch (_eventCode)
         {
             // Stub temporário de desenvolvimento: Utiliza a infraestrutura de PR001Event para validação 
-            // estrutural do pipeline de dados enquanto as regras de desconto do IRRF não são injetadas.   
+            // estrutural do pipeline de dados.
             #region Earnings  
             case EPayrollEventCode.PR001:
-                //TODO: eventClassCompiled = new PR001Event(_eventCode.ToString(), _payrollCalculationData);                
+                eventClassCompiled = new PR001Event(_eventCode.ToString(), _payrollCalculationData);                
                 break;
             case EPayrollEventCode.PR030:
                 //TODO: eventClassCompiled = new PR030Event(_eventCode.ToString(), _payrollCalculationData);                
@@ -59,8 +59,7 @@ public class FactoryEventClassCompiled(EPayrollEventCode eventCode, PayrollCalcu
                 throw new ArgumentOutOfRangeException(nameof(_eventCode), _eventCode, "Unsupported payroll event code.");
         }
 
-        //TODO:  return eventClassCompiled;
-        return null;
+        return eventClassCompiled;
     }
 
     /// <summary>

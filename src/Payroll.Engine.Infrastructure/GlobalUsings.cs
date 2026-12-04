@@ -3,6 +3,8 @@ global using Payroll.Engine.Domain.Dtos;
 global using Payroll.Engine.Domain.Entities;
 global using Payroll.Engine.Domain.Utils;
 global using Payroll.Engine.Domain.Helpers;
+global using Payroll.Engine.Application.Interfaces;
 global using static Payroll.Engine.Domain.Enums.PayrollGenerationEnum;
 global using static Payroll.Engine.Domain.Enums.PayrollEventEnum;
 global using Payroll.Engine.Infrastructure.Evaluation.Events.CompiledEvents.Interfaces;
+global using Payroll.Engine.Infrastructure.Evaluation.Events.CompiledEvents.Classes;

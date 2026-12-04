@@ -1,5 +1,3 @@
-using Payroll.Engine.Application.Interfaces;
-
 namespace Payroll.Engine.Infrastructure.Evaluation;
 
 public class PayrollCalculator(
@@ -17,6 +15,7 @@ public class PayrollCalculator(
     /// <returns>Lista de holerites calculados.</returns>
     public List<EmployeePaySlipDto> Calculate()
     {        
+        Console.WriteLine("=== STARTING PAYROLL CALCULATION PIPELINE ===");
         List<EmployeePaySlipDto> calculatedPaySlips = [];
 
         // Agrupa os holerites por Empresa e Empregado para busca O(1)
@@ -51,6 +50,8 @@ public class PayrollCalculator(
             // Pipeline sequencial de liquidação das rubricas do colaborador
             foreach (var paySlip in currentPaySlips)
             {
+                Console.WriteLine($"=== PROCESSING EVENT {paySlip.EventCode} FOR EMPLOYEE {paySlip.EmployeeId} ===");
+                
                 paySlip.EventReference = HelperPayrollCalculation.ToConversionHourAndDecimal(
                         _enterprise,
                         paySlip.EventCode,
@@ -59,7 +60,9 @@ public class PayrollCalculator(
 
                 payrollCalculationDataDto.EmployeePaySlip = paySlip;
 
-                //TODO: Atualiza o estado financeiro diretamente na referência da lista em memória
+                // Delega o cálculo ao roteador polimórfico (Fórmula dinâmica vs. Classe Compilada vs. Valor Fixo)
+                var returnEventCalculated = new EventCalculator(paySlip.EventCode, paySlip, payrollCalculationDataDto)
+                    .Calculate();
             }
             
         }
@@ -81,6 +84,8 @@ public class PayrollCalculator(
 
         foreach (var paySlip in employeePaySlips)
         {
+            Console.WriteLine($"=== ENRICHING EVENT {paySlip.EventCode} FOR EMPLOYEE {paySlip.EmployeeId} ===");
+
             if (enterpriseEventsMap.TryGetValue(paySlip.EventCode, out var eventEnterprise))
             {
                 paySlip.EventDescription = eventEnterprise.Description;
