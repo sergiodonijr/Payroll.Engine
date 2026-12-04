@@ -40,10 +40,21 @@ public class PayrollCalculator(
             currentPaySlips = UtilsPayroll
                 .OrderPayrollEventByEventType(currentPaySlips, p => p.EventCode);            
 
-            //TODO: Instancia o contexto compartilhado de memória do holerite para resolução de dependências
-            //TODO: Pipeline sequencial de liquidação das rubricas do colaborador
-            //TODO: Roteamento de cálculo para o roteador polimórfico (Fórmula dinâmica vs. Classe Compilada vs. Valor Fixo)   
-            //TODO: Atualiza o estado financeiro diretamente na referência da lista em memória
+            // Instancia o contexto compartilhado de memória do holerite para resolução de dependências
+            PayrollCalculationDataDto payrollCalculationDataDto = new()
+            {
+                Enterprise = _enterprise,
+                Employee = employee,                
+                ListEmployeePaySlip = currentPaySlips
+            };
+
+            // Pipeline sequencial de liquidação das rubricas do colaborador
+            foreach (var paySlip in currentPaySlips)
+            {
+                //TODO: Roteamento de cálculo para o roteador polimórfico (Fórmula dinâmica vs. Classe Compilada vs. Valor Fixo)                 
+                //TODO: Atualiza o estado financeiro diretamente na referência da lista em memória
+            }
+            
         }
 
         return calculatedPaySlips;
