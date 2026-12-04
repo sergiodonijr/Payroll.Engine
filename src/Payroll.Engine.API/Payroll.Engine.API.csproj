@@ -7,10 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Payroll.Engine.Application\Payroll.Engine.Application.csproj" />
     <ProjectReference Include="..\Payroll.Engine.Infrastructure\Payroll.Engine.Infrastructure.csproj" />
   </ItemGroup>
