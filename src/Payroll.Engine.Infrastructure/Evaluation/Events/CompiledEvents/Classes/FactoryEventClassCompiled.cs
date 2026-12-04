@@ -26,7 +26,7 @@ public class FactoryEventClassCompiled(EPayrollEventCode eventCode, PayrollCalcu
                 eventClassCompiled = new PR001Event(_eventCode.ToString(), _payrollCalculationData);                
                 break;
             case EPayrollEventCode.PR030:
-                //TODO: eventClassCompiled = new PR030Event(_eventCode.ToString(), _payrollCalculationData);                
+                eventClassCompiled = new PR030Event(_eventCode.ToString(), _payrollCalculationData);                
                 break;                
             #endregion    
             
