@@ -32,7 +32,7 @@ public class FactoryEventClassCompiled(EPayrollEventCode eventCode, PayrollCalcu
             
             #region Deduction
             case EPayrollEventCode.DE015:
-                //TODO: eventClassCompiled = new DE015Event(_eventCode.ToString(), _payrollCalculationData);                
+                eventClassCompiled = new DE015Event(_eventCode.ToString(), _payrollCalculationData);                
                 break;
             case EPayrollEventCode.DE018:              
                 //TODO: eventClassCompiled = new DE018Event(_eventCode.ToString(), _payrollCalculationData);                
