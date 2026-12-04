@@ -60,7 +60,10 @@ cd src/Payroll.Engine.Domain
 dotnet add package FluentValidation --version 12.2.0
 dotnet add package NCalc.Core --version 7.6.0
 dotnet add package Microsoft.EntityFrameworkCore --version 10.0.14
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.14
 dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 10.0.14
+dotnet add package System.Security.Cryptography.Pkcs --version 10.0.13
+
 
 # 2.2. Dependências da Infrastructure (Provedor do Banco e Motor de Parsing)
 cd ../Payroll.Engine.Infrastructure
@@ -70,6 +73,8 @@ dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 10.0.14
 dotnet add package Microsoft.EntityFrameworkCore --version 10.0.14
 dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.14
 dotnet add package Microsoft.EntityFrameworkCore.Relational --version 10.0.14
+dotnet add package System.Security.Cryptography.Pkcs --version 10.0.13
+
 
 # 2.3. Dependências de Testes e Simulações (Projeto de Testes)
 cd ../../tests/Payroll.Engine.Tests
