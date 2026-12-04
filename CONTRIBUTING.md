@@ -47,3 +47,32 @@ dotnet add tests/Payroll.Engine.Tests/Payroll.Engine.Tests.csproj reference src/
 # 1.8. Validar a árvore estrutural gerada (PowerShell)
 Get-ChildItem -Filter *.csproj -Recurse | Select-Object FullName
 ```
+
+---
+
+## 2. Instalação de Dependências e Pacotes NuGet
+
+Comandos executados para instalar as dependências de infraestrutura de dados (EF Core, SQL Server), validações do domínio, criptografia e motores de cálculo dinâmico.
+
+```bash
+# 2.1. Dependências do Domain (Validações e Abstrações de Dados)
+cd src/Payroll.Engine.Domain
+dotnet add package FluentValidation --version 12.2.0
+dotnet add package NCalc.Core --version 7.6.0
+dotnet add package Microsoft.EntityFrameworkCore --version 10.0.14
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 10.0.14
+
+# 2.2. Dependências da Infrastructure (Provedor do Banco e Motor de Parsing)
+cd ../Payroll.Engine.Infrastructure
+dotnet add package NCalc.Core --version 7.6.0
+dotnet add package System.Security.Cryptography.Pkcs --version 9.0.21
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 10.0.14
+dotnet add package Microsoft.EntityFrameworkCore --version 10.0.14
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.14
+dotnet add package Microsoft.EntityFrameworkCore.Relational --version 10.0.14
+
+# 2.3. Dependências de Testes e Simulações (Projeto de Testes)
+cd ../../tests/Payroll.Engine.Tests
+dotnet add package Moq --version 4.21.0
+dotnet add package FluentAssertions --version 7.2.0
+cd ../../
