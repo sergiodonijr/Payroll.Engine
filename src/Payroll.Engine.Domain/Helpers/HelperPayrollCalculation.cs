@@ -47,7 +47,7 @@ public static class HelperPayrollCalculation
 
             // Preserva a precisão decimal intermediária intacta sem aplicar arredondamento
             case EPayrollRoundingShape.NoRound:    
-                // It must maintain the exact value, without any rounding. 
+                // Não faz nada, mantém o valor original
                 break;
         }
 
