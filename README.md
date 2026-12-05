@@ -412,6 +412,21 @@ Para eliminar essa classe de falha por design, a engine encapsula o arredondamen
 
 ---
 
+## ✅ Testes Automatizados e Garantia de Qualidade
+
+A solução conta com uma suíte de **19 testes unitários** (`xUnit`, `Moq` e `FluentAssertions`) em `tests/Payroll.Engine.Tests`, protegendo os invariantes críticos do motor contra regressões:
+
+```bash
+dotnet test
+```
+
+* **`PayrollRoundingTests` (Domain):** Valida o arredondamento padrão contábil (`AwayFromZero`), o truncamento tributário (`Taxes`) e a consulta `O(1)` no catálogo fiscal (`TaxEventCodeCatalog`).
+* **`HourConversionTests` (Domain):** Valida a conversão bidirecional entre horas relógio (sexagesimal) e decimais (`10,15` -> `10,25`), virada de 60 minutos e bloqueio de formatos inválidos.
+* **`MathEvalResilienceTests` (Infrastructure):** Valida fórmulas condicionais com sufixo de referência (`PR001R`) e o acionamento preventivo do **Circuit Breaker** contra loops infinitos e expansão excessiva de expressões.
+* **`PayrollPipelineTests` (Application & Infrastructure):** Valida o contrato do caso de uso (`CalculatePayrollUseCase` via `Moq`) e a liquidação completa ponta a ponta (`DataLoad`), conferindo impostos, bases acumuladoras e o isolamento de ocorrências não processadas (`ID001`).
+
+---
+
 ## 📂 Documentação Adicional
 * Para guias de instalação, comandos do .NET CLI e setup do ambiente local, consulte o [CONTRIBUTING.md](./CONTRIBUTING.md).
 * Para detalhes aprofundados sobre a engenharia de parsing matemático e tratamento de expressões, consulte o [Guia do Motor de Cálculos (docs/matheval-engine.md)](./docs/matheval-engine.md).
