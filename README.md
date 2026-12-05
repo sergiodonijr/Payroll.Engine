@@ -410,7 +410,9 @@ Para eliminar essa classe de falha por design, a engine encapsula o arredondamen
 * **`Taxes` (Truncamento na 2ª casa decimal):** Aplicado automaticamente aos eventos mapeados no catálogo tributário (`TaxEventCodeCatalog`, como INSS `5102` e IRRF `5220`), assegurando conformidade fiscal.
 * **`ZeroDecimalPlaces` / `NoRound`:** Suporte explícito para referências inteiras ou preservação de precisão intermediária.
 
+---
 
 ## 📂 Documentação Adicional
 * Para guias de instalação, comandos do .NET CLI e setup do ambiente local, consulte o [CONTRIBUTING.md](./CONTRIBUTING.md).
 * Para detalhes aprofundados sobre a engenharia de parsing matemático e tratamento de expressões, consulte o [Guia do Motor de Cálculos (docs/matheval-engine.md)](./docs/matheval-engine.md).
+* Para visualizar o detalhamento completo dos cenários calculados e o relatório tabular gerado no terminal, consulte o [Demonstrativo de Execução (docs/BENCHMARK.md)](./docs/BENCHMARK.md).
