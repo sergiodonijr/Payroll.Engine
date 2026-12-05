@@ -349,17 +349,28 @@ Para a resolução de expressões matemáticas complexas e fórmulas dinâmicas 
 
 Abaixo está o resultado real obtido na execução do pipeline de cálculo para múltiplos vínculos contratuais (Mensalista e Horista), validando a resolução simultânea de **fórmulas dinâmicas (`NCalc`)**, **classes compiladas (Eventos (`IEventClassCompiled`) e Variáveis (`IVariableClassCompiled`))**, **teto previdenciário** e **cadeia de dependências tributárias (`IN001` -> `DE015`; `IN002`  -> `DE018`)**:
 
+## Como Executar Localmente
+
+```bash
+dotnet run --project src/Payroll.Engine.API
+```
+
 ```text
-|----------------------------------------------------------------------------------------------------|                                                                
-|                                       REPORT PAYROLL ENGINE                                        |                                                                
-| Generation Mode: Monthly                          Payment Date: 05/11/2026                         |                                                                
-|----------------------------------------------------------------------------------------------------|                                                                
-|                          Performing calculations for the company (No. 1)                           |                                                                
-|----------------------------------------------------------------------------------------------------|                                                                
-|                            Performing calculation for Employee (No. 1)                             |                                                                
-|----------------------------------------------------------------------------------------------------|                                                                
-|                                                |         Earning         |        Deduction        |
-| Event    | Description                         | Reference  | Value      | Reference  | Value      |
+=== STARTING EVENT ENGINE BENCHMARK (PoC) ===                                                                                                                                                             
+=== INPUT DATA LOADED SUCCESSFULLY ===                                                                                                                                                                    
+=== STARTING PAYROLL CALCULATION PIPELINE ===                                                                                                                                                             
+=== PAYROLL CALCULATION PIPELINE EXECUTED SUCCESSFULLY ===                                                                                                                                                
+=== PAYROLL CALCULATOR INSTANTIATED SUCCESSFULLY ===                                                                                                                                                      
+|----------------------------------------------------------------------------------------------------|                                                                                                    
+|                                       REPORT PAYROLL ENGINE                                        |                                                                                                    
+| Generation Mode: Monthly                          Payment Date: 05/11/2026                         |                                                                                                    
+|----------------------------------------------------------------------------------------------------|                                                                                                    
+|                          Performing calculations for the company (No. 1)                           |                                                                                                    
+|----------------------------------------------------------------------------------------------------|                                                                                                    
+|                            Performing calculation for Employee (No. 1)                             |                                                                                                    
+|----------------------------------------------------------------------------------------------------|                                                                                                    
+|                                                |         Earning         |        Deduction        |                                                                                                    
+| Event    | Description                         | Reference  | Value      | Reference  | Value      |                                                                                                    
 |----------------------------------------------------------------------------------------------------|
 | PR001    | Salary Base                         |      30,00 |   5.000,29 |            |            |
 | PR002    | Overtime 50%                        |      10,15 |     349,42 |            |            |
@@ -398,6 +409,7 @@ Abaixo está o resultado real obtido na execução do pipeline de cálculo para 
 |----------------------------------------------------------------------------------------------------|
 | 1          | 2          | ID001    | Test: Failure PayrollCalculation    | No processed            |
 |----------------------------------------------------------------------------------------------------|
+=== PIPELINE EXECUTED SUCCESSFULLY ===
 ```
 
 ### Precisão Contábil e Padronização de Arredondamento

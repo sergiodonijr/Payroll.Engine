@@ -21,7 +21,7 @@ dotnet run --project src/Payroll.Engine.API
 * **`PR030` (Vacation) & `PR031` (Vacation OneThird):** Férias calculadas via classe compilada (`20` dias = `R$ 3.333,53`) e adicional de 1/3 calculado via fórmula referenciando a própria rubrica `PR030 / 3` (`R$ 1.111,18`).
 * **`PR050` (Extra Bonus):** Fórmula condicional utilizando o **sufixo `R`** (`if(PR001R <> 0, VarCurrentSalary / PR001R, 0) * VarReportedReference`) para apurar 2 dias proporcionais (`R$ 333,35`).
 * **`DE001` (Absences Deduction):** Desconto de 3 dias de faltas abatendo automaticamente as bases tributárias de INSS e IRRF (`R$ 151,92`).
-* **`DE015` (INSS) & `DE018` (IRRF):** Apuração progressiva por faixas com teto previdenciário e truncamento fiscal (`TaxEventCodeCatalog`), respeitando Regime de Competência (`IN001`) e Regime de Caixa (`IN002`).
+* **`DE015` (INSS) (`R$ 837,78`) & `DE018` (IRRF) (`R$ 329,27`):** Apuração progressiva por faixas com teto previdenciário e truncamento fiscal (`TaxEventCodeCatalog`), respeitando Regime de Competência (`IN001`) e Regime de Caixa (`IN002`).
 * **Consolidação Fiscal & Líquida:** Apuração automática de `Base INSS` (`10.442,50`), `Base IRRF` (`5.197,79`), `Base FGTS` (`9.794,42`), `Fund FGTS 8%` (`783,55`) e `Net Salary` (`9.608,80`).
 
 ### Colaborador No. 2 (Regime Horista — 200h contratuais + Ocorrências)
