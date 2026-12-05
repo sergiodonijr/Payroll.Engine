@@ -50,8 +50,6 @@ public class PayrollCalculator(
             // Pipeline sequencial de liquidação das rubricas do colaborador
             foreach (var paySlip in currentPaySlips)
             {
-                Console.WriteLine($"=== PROCESSING EVENT {paySlip.EventCode} FOR EMPLOYEE {paySlip.EmployeeId} ===");
-                
                 paySlip.EventReference = HelperPayrollCalculation.ToConversionHourAndDecimal(
                         _enterprise,
                         paySlip.EventCode,
@@ -84,8 +82,6 @@ public class PayrollCalculator(
 
         foreach (var paySlip in employeePaySlips)
         {
-            Console.WriteLine($"=== ENRICHING EVENT {paySlip.EventCode} FOR EMPLOYEE {paySlip.EmployeeId} ===");
-
             if (enterpriseEventsMap.TryGetValue(paySlip.EventCode, out var eventEnterprise))
             {
                 paySlip.EventDescription = eventEnterprise.Description;
