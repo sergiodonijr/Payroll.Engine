@@ -61,9 +61,23 @@ public class PayrollCalculator(
                 // Delega o cálculo ao roteador polimórfico (Fórmula dinâmica vs. Classe Compilada vs. Valor Fixo)
                 var returnEventCalculated = new EventCalculator(paySlip.EventCode, paySlip, payrollCalculationDataDto)
                     .Calculate();
+
+                // Atualiza o estado financeiro diretamente na referência da lista em memória
+                paySlip.EventReference = HelperPayrollCalculation.ToConversionHourAndDecimal(
+                        _enterprise,
+                        paySlip.EventCode,
+                        returnEventCalculated.Reference,
+                        EPayrollConversionHourAndDecimal.DecimalToHour);
+
+                paySlip.EventValue = returnEventCalculated.Value;
+                paySlip.IsProcessed = returnEventCalculated.IsProcessed;
+
+                calculatedPaySlips.Add(paySlip);                        
             }
             
         }
+
+        Console.WriteLine("=== PAYROLL CALCULATION PIPELINE EXECUTED SUCCESSFULLY ===");
 
         return calculatedPaySlips;
     }

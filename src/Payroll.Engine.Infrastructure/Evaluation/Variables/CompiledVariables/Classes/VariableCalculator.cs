@@ -32,10 +32,10 @@ public class VariableCalculator(
             return ReturnVariableCalculator;
         }
 
-        // // Instancia a fachada do ciclo de vida passando o token e o Parameter Object de contexto
+        // Instancia a fachada do ciclo de vida passando o token e o Parameter Object de contexto
         var variableClassCompiled = new VariableClassCompiled(_variableCode, _payrollCalculationData);
 
-        // // Coleta o resultado financeiro imutável resolvidos pela classe filha
+        // Coleta o resultado financeiro imutável resolvidos pela classe filha
          ReturnVariableCalculator = variableClassCompiled.GetVariableCalculatorResult();
 
         return ReturnVariableCalculator;

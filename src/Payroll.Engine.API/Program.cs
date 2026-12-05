@@ -27,7 +27,6 @@ class Program
         // Executa o caso de uso
         var listPaySlipCalculated = calculatePayrollUseCase.Execute();        
         
-        Console.WriteLine();
         Console.WriteLine("=== PIPELINE EXECUTED SUCCESSFULLY ===");        
         Console.WriteLine();
     }
