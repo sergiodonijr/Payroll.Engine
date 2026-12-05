@@ -13,3 +13,4 @@ global using Payroll.Engine.Infrastructure.Evaluation.Events.CompiledEvents.Clas
 global using Payroll.Engine.Infrastructure.Evaluation.Variables.CompiledVariables.Interfaces;
 global using Payroll.Engine.Infrastructure.Evaluation.Variables.CompiledVariables.Classes;
 global using Payroll.Engine.Infrastructure.Evaluation.Variables.CompiledVariables;
+global using Payroll.Engine.Infrastructure.Evaluation.Interfaces;

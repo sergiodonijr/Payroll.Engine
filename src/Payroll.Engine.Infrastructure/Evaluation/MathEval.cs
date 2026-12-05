@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using NCalc;
 
 namespace Payroll.Engine.Infrastructure.Evaluation;
 
