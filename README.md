@@ -181,7 +181,7 @@ public class FactoryVariableClassCompiled(EPayrollVariableCode variableCode, Pay
 
 ### 3. Orquestração e Execução Polimórfica (PayrollCalculator & EventCalculator)
 
-O orquestrador do motor recebe qualquer implementação que que implemente o contrato `IPayrollCalculator` (ou descrever que `PayrollCalculator` delega cada rubrica ao roteador polimórfico `EventCalculator`). Ele realiza o processamento de forma agnóstica, garantindo baixo acoplamento e altíssima testabilidade (fácil isolamento com mocks em testes unitários).
+O orquestrador do motor recebe qualquer implementação que implemente o contrato `IPayrollCalculator` (ou descrever que `PayrollCalculator` delega cada rubrica ao roteador polimórfico `EventCalculator`). Ele realiza o processamento de forma agnóstica, garantindo baixo acoplamento e altíssima testabilidade (fácil isolamento com mocks em testes unitários).
 
 ```csharp
 namespace Payroll.Engine.Infrastructure.Evaluation;
