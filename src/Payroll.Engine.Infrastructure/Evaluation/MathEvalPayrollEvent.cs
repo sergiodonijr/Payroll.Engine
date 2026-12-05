@@ -18,10 +18,8 @@ public class MathEvalPayrollEvent(PayrollCalculationDataDto payrollCalculationDa
     private readonly EmployeePaySlipDto _paySlip = payrollCalculationData.EmployeePaySlip ?? throw new ArgumentNullException(nameof(payrollCalculationData.EmployeePaySlip));    
     private readonly List<EmployeePaySlipDto> _listPaySlipEmployee = payrollCalculationData.ListEmployeePaySlip ?? throw new ArgumentNullException(nameof(payrollCalculationData.ListEmployeePaySlip));
 
-
-    //TODO: private const long TimeoutMilissegundos = 10000;
-    private const long TimeoutMilissegundos = 10000000;
-
+    private const long TimeoutMilissegundos = 10000;
+    
     /// <summary>
     /// Sobrescrita do Hook Method: Intercepta a expressão textual para traduzir códigos de eventos 
     /// corporativos em suas respectivas fórmulas matemáticas antes de enviar ao avaliador central.

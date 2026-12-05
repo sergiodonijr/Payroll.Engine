@@ -21,9 +21,8 @@ public abstract class MathEval : IMathEval
     /// <summary>
     /// Limiar limite tolerado para abertura do circuito de segurança contra travamento crônico de threads.
     /// </summary>
-    //TODO: private const long TimeoutMilissegundos = 10000; 
-    private const long TimeoutMilissegundos = 10000000; 
-
+    private const long TimeoutMilissegundos = 10000; 
+    
     /// <summary>
     /// Algoritmo esqueleto do motor de cálculo. Centraliza as invariantes de infraestrutura e orquestra a resolução sintática.
     /// </summary>
