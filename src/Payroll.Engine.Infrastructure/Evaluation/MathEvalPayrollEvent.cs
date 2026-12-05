@@ -19,6 +19,7 @@ public class MathEvalPayrollEvent(PayrollCalculationDataDto payrollCalculationDa
     private readonly List<EmployeePaySlipDto> _listPaySlipEmployee = payrollCalculationData.ListEmployeePaySlip ?? throw new ArgumentNullException(nameof(payrollCalculationData.ListEmployeePaySlip));
 
     private const long TimeoutMilissegundos = 10000;
+    private const int MaxExpandedFormulaLength = 2000;
     
     /// <summary>
     /// Sobrescrita do Hook Method: Intercepta a expressão textual para traduzir códigos de eventos 
@@ -132,7 +133,7 @@ public class MathEvalPayrollEvent(PayrollCalculationDataDto payrollCalculationDa
         {
             do
             {
-                if (stopwatch.ElapsedMilliseconds > TimeoutMilissegundos)
+                if (stopwatch.ElapsedMilliseconds > TimeoutMilissegundos || formulaTemp.Length > MaxExpandedFormulaLength)
                 {
                     throw new TimeoutException($"{nameof(MathEval)}: Circuit Breaker triggered: ({TimeoutMilissegundos / 1000.0}s) timeout when evaluating the expression due to possible cyclic reference.: {formula}");
                 }
