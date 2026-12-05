@@ -1,3 +1,5 @@
+using static Payroll.Engine.Domain.Enums.PayrollVariableEnum;
+
 namespace Payroll.Engine.Infrastructure.Evaluation.Variables.CompiledVariables.Interfaces;
 
 /// <summary>
