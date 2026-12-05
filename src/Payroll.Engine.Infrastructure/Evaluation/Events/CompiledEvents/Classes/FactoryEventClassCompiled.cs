@@ -15,8 +15,7 @@ public class FactoryEventClassCompiled(EPayrollEventCode eventCode, PayrollCalcu
     /// <exception cref="ArgumentOutOfRangeException">Disparada caso o código possua validação sintática positiva, mas falte o mapeamento físico correspondente.</exception>
     public override IEventClassCompiled CreaterInstanceEventClassCompiled()
     {
-        //TODO: IEventClassCompiled eventClassCompiled;
-        IEventClassCompiled eventClassCompiled = null;
+        IEventClassCompiled eventClassCompiled;
 
         switch (_eventCode)
         {
@@ -36,20 +35,20 @@ public class FactoryEventClassCompiled(EPayrollEventCode eventCode, PayrollCalcu
                 eventClassCompiled = new DE015Event(_eventCode.ToString(), _payrollCalculationData);                
                 break;
             case EPayrollEventCode.DE018:              
-                //TODO: eventClassCompiled = new DE018Event(_eventCode.ToString(), _payrollCalculationData);                
+                eventClassCompiled = new DE018Event(_eventCode.ToString(), _payrollCalculationData);                
                 break;
 
             #endregion  
 
             #region Informative
             case EPayrollEventCode.IN001:
-                //TODO: eventClassCompiled = new IN001Event(_eventCode.ToString(), _payrollCalculationData);                
+                eventClassCompiled = new IN001Event(_eventCode.ToString(), _payrollCalculationData);                
                 break;  
             case EPayrollEventCode.IN002:
-                //TODO: eventClassCompiled = new IN002Event(_eventCode.ToString(), _payrollCalculationData);                
+                eventClassCompiled = new IN002Event(_eventCode.ToString(), _payrollCalculationData);                
                 break;  
             case EPayrollEventCode.IN003:
-                //TODO: eventClassCompiled = new IN003Event(_eventCode.ToString(), _payrollCalculationData);                
+                eventClassCompiled = new IN003Event(_eventCode.ToString(), _payrollCalculationData);                
                 break;                                                
             #endregion  
 
