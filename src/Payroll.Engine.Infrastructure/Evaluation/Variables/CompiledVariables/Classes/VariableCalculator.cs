@@ -18,7 +18,7 @@ public class VariableCalculator(
     private readonly PayrollEnterpriseDto _enterprise = payrollCalculationData.Enterprise;
     private readonly PayrollEmployeeDto _employee = payrollCalculationData.Employee;
     private readonly List<EmployeePaySlipDto> _listPaySlipEmployee = payrollCalculationData.ListEmployeePaySlip;
-    private PayrollVariable? VariableEnterprise { get; set; }
+    private PayrollVariable VariableEnterprise { get; set; }
     private ReturnVariableCalculatorDto ReturnVariableCalculator { get; set; } = new ReturnVariableCalculatorDto();
 
     public ReturnVariableCalculatorDto Calculate()

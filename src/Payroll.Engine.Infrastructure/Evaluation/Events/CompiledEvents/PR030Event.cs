@@ -54,12 +54,12 @@ public class PR030Event(string eventCode, PayrollCalculationDataDto payrollCalcu
             return _paySlip.EventValue;
         }
 
-        //TODO: Obtém o salário vigente do colaborador a partir da variável de contexto <see cref="VarCurrentSalary"/>
-        // var valueBaseSalary = new VarCurrentSalary(nameof(EPayrollVariableCode.VarCurrentSalary), _payrollCalculationData)
-        //     .Calculate()
-        //     .Value;
+        //Obtém o salário vigente do colaborador a partir da variável de contexto <see cref="VarCurrentSalary"/>
+        var valueBaseSalary = new VarCurrentSalary(nameof(EPayrollVariableCode.VarCurrentSalary), _payrollCalculationData)
+            .Calculate()
+            .Value;
 
-        var valueBaseSalary = 3000.00m; // Valor fixo para fins de teste, substitua pela lógica real de obtenção do salário vigente
+        
         // Calcula o valor proporcional das férias com base no salário vigente e no divisor comercial padrão (30 dias)
         return valueBaseSalary / ConstantsPayroll.StandardDaysInMonth * valueReference;
     }
