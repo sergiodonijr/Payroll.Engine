@@ -21,7 +21,7 @@ public abstract class MathEval : IMathEval
     /// <summary>
     /// Limiar limite tolerado para abertura do circuito de segurança contra travamento crônico de threads.
     /// </summary>
-    //private const long TimeoutMilissegundos = 10000; 
+    //TODO: private const long TimeoutMilissegundos = 10000; 
     private const long TimeoutMilissegundos = 10000000; 
 
     /// <summary>
