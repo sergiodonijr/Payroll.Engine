@@ -178,3 +178,239 @@ public class FactoryVariableClassCompiled(EPayrollVariableCode variableCode, Pay
     }
 }    
 ```
+
+### 3. Orquestração e Execução Polimórfica (PayrollCalculator & EventCalculator)
+
+O orquestrador do motor recebe qualquer implementação que que implemente o contrato `IPayrollCalculator` (ou descrever que `PayrollCalculator` delega cada rubrica ao roteador polimórfico `EventCalculator`). Ele realiza o processamento de forma agnóstica, garantindo baixo acoplamento e altíssima testabilidade (fácil isolamento com mocks em testes unitários).
+
+```csharp
+namespace Payroll.Engine.Infrastructure.Evaluation;
+
+public class PayrollCalculator(
+    PayrollEnterpriseDto enterprise, 
+    List<PayrollEmployeeDto> listEmployee, 
+    List<EmployeePaySlipDto> listPaySlip) : IPayrollCalculator
+{
+    private readonly PayrollEnterpriseDto _enterprise = enterprise ?? throw new ArgumentNullException(nameof(enterprise));
+    private readonly List<PayrollEmployeeDto> _listEmployee = listEmployee ?? throw new ArgumentNullException(nameof(listEmployee));  
+    private readonly List<EmployeePaySlipDto> _listPaySlip = listPaySlip ?? throw new ArgumentNullException(nameof(listPaySlip));
+
+    public List<EmployeePaySlipDto> Calculate()
+    {        
+        // Código omitido ...
+
+        foreach (var employee in _listEmployee)
+        {
+            // Código omitido ...
+        
+            PayrollCalculationDataDto payrollCalculationDataDto = new()
+            {
+                Enterprise = _enterprise,
+                Employee = employee,                
+                ListEmployeePaySlip = currentPaySlips
+            };
+
+            foreach (var paySlip in currentPaySlips)
+            {
+                // Código omitido ...
+
+                var returnEventCalculated = new EventCalculator(paySlip.EventCode, paySlip, payrollCalculationDataDto)
+                    .Calculate();
+
+                // Código omitido ...
+
+                paySlip.EventValue = returnEventCalculated.Value;
+                paySlip.IsProcessed = returnEventCalculated.IsProcessed;
+
+                calculatedPaySlips.Add(paySlip);
+            }
+        }
+
+        return calculatedPaySlips;
+    }
+}
+```
+
+## Mecanismo Avançado de Parsing e Resiliência (`MathEval`)
+
+A avaliação de fórmulas adota o padrão **Template Method** através de uma classe abstrata base, permitindo o isolamento da cultura de execução da thread e delegando a resolução de variáveis dinâmicas para as implementações especializadas.
+
+Um dos maiores desafios em motores de cálculo dinâmicos é a resolução de fórmulas encadeadas (fórmulas que dependem de outras fórmulas) e o risco iminente de **referências cíclicas** (loop infinito), o que derrubaria o serviço em ambientes de alta volumetria.
+
+### 1. Resolução de Fórmulas Encadeadas com Circuit Breaker por Timeout
+
+Para garantir a estabilidade do ecossistema, o método de expansão de fórmulas adota um algoritmo iterativo controlado por um limitador de tempo (`Stopwatch`). Caso o tempo de resolução ultrapasse o limiar seguro devido a uma configuração errônea de dependência cíclica, o motor aborta a operação imediatamente disparando uma `TimeoutException`.
+
+```csharp
+public override string GetFormula(string formula)
+{
+    if (string.IsNullOrEmpty(formula))
+    {
+        throw new ArgumentException($"{nameof(MathEvalPayrollEvent)}: Invalid formula identifier.");
+    }
+
+    string formulaTemp = string.Empty;
+    string formulaResult = string.Empty;
+
+    var stopwatch = Stopwatch.StartNew();
+
+    try
+    {
+        do
+        {
+            if (stopwatch.ElapsedMilliseconds > TimeoutMilissegundos)
+            {
+                throw new TimeoutException($"{nameof(MathEval)}: Circuit Breaker triggered: ({TimeoutMilissegundos / 1000.0}s) timeout when evaluating the expression due to possible cyclic reference.: {formula}");
+            }
+
+            if (string.IsNullOrEmpty(formulaTemp))
+            {
+                formulaTemp = formula;
+            }
+            else
+            {
+                formulaTemp = formulaResult;
+            }
+
+            formulaResult = GetInternalFormula(formulaTemp);
+
+        } while (formulaResult != formulaTemp);
+
+        if (!string.IsNullOrEmpty(formulaTemp))
+        {
+            formula = formulaTemp;
+        }
+    }
+    finally
+    {
+        stopwatch.Stop();
+    }
+
+    return formula;
+}
+
+public override string GetInternalFormula(string formula)
+{
+    try
+    {
+        var expressionMathEval = new Expression(formula, ExpressionOptions.DecimalAsDefault)
+        {
+            CultureInfo = TargetCulture,
+        };
+
+        if (expressionMathEval.HasErrors()) 
+        {
+            string errorFormula = expressionMathEval.Error?.Message ?? "Unknown syntax error";                
+            throw new InvalidOperationException($"{nameof(MathEval)}: There are syntax errors in the formula: {formula} - error(s): {errorFormula}");
+        }
+
+        var listVariablesName = expressionMathEval.GetParameterNames();
+
+        foreach (string item in listVariablesName)
+        {
+            if (UtilsPayroll.IsPayrollEvent(item))
+            {
+                  // Código omitido ...
+            }
+        }
+    }
+    catch (Exception ex) when (ex is not InvalidOperationException)
+    {
+        throw new InvalidOperationException($"{ex.Message}: {formula}", ex);
+    }     
+
+    return formula;
+}
+```
+
+### 2. Governança de Cultura e Isolamento Thread-Safe
+
+Como motores de expressões matemáticas operam sob o padrão de formatação decimal americano (`en-US`), cada instância de `NCalc.Expression` é inicializada de forma isolada com `CultureInfo = TargetCulture` e `ExpressionOptions.DecimalAsDefault`. Essa abordagem elimina mutações globais na `Thread.CurrentThread`, garantindo execução 100% *thread-safe* sem efeitos colaterais entre requisições concorrentes.
+
+### 3. Mecanismo Dinâmico de Avaliação (Engine de Fórmulas)
+
+Para a resolução de expressões matemáticas complexas e fórmulas dinâmicas de eventos (ex: cálculo de médias, adicionais e reflexos), a camada de **Infrastructure** foi blindada contra acoplamentos prematuros utilizando padrões comportamentais:
+
+* **Template Method Pattern (`MathEval`):** Centraliza o fluxo crítico de execução, garantindo o isolamento cultural por instância do `NCalc`, validação sintática prévia da AST e extração automática de identificadores (`GetParameterNames()`).
+* **Hook Method (`PreProcessExpression`):** Permite que extensões específicas de negócio (como `MathEvalPayrollEvent`) interceptem, expandam subfórmulas encadeadas e resolvam tokens inline (como variáveis `Var*` e referências quantitativas com sufixo `R`, ex: `PR001R`) sem violar o **Princípio Aberto/Fechado (OCP)**.
+* **Mecanismo de Resiliência (Circuit Breaker Preventivo):** Implementação de monitoramento de tempo via `Stopwatch`. Caso a expansão dinâmica de fórmulas ultrapasse o teto configurado, a execução é abortada imediatamente com uma `TimeoutException`, prevenindo travamentos causados por referências cíclicas infinitas.
+
+### Decisões de Otimização de Memória e I/O
+
+* **Internalização de Metadados e Indexação $O(1)$:** Variáveis corporativas (`PayrollVariable`) e regras de eventos (`PayrollEvent`) foram internalizadas diretamente no ciclo de vida do `PayrollEnterpriseDto`. No loop de liquidação, o motor utiliza `ToLookup` e `Dictionary` para buscas em tempo constante $O(1)$, evitando varreduras lineares $O(N^2)$ e reduzindo alocações desnecessárias no Heap.
+
+### 🛡️ State Tracking e Resiliência contra Input Humano
+
+* **Blindagem de Entrada Manual (State Tracking):** O motor de cálculo implementa o padrão *State Tracking* através das propriedades `IsReferenceChanged` e `IsValueChanged`. Isso elimina a técnica frágil de checagem bi-direcional baseada em valores nulos ou zerados (`> 0`). Se o usuário fixar manualmente um valor (inclusive R$ 0,00), o motor detecta a intenção de alteração através de guarda antecipada (Short-Circuit Evaluation) e preserva o input humano intacto, abortando recomputações desnecessárias.
+* **Eliminação de Strings Mágicas com Tipagem Forte compilada:** Os metadados de identificação como rubricas e variáveis de sistema foram convertidos em `Enums` centralizados (`EPayrollEventCode` e `EPayrollVariableCode`). No entanto, os metadados cadastrais e as strings de fórmulas retêm tipos primitivos (`string`) para viabilizar buscas textuais via Regex de alto desempenho. O acoplamento seguro é feito via operador `nameof()` em tempo de compilação, blindando o ecossistema e gerando erros explícitos de compilação caso algum identificador mude.
+* **Normalização Estrita de DTOs de Domínio:** Removeu-se metadados estáticos de configuração (ex: `Formula`, `CalculationType`) do `EmployeePaySlipDto`. O holerite armazena puramente o *fato operacional*, e o motor cruza o `EventCode` com o cache corporativo hospedado centralmente no `PayrollEnterpriseDto.ListPayrollEvent` via buscas indexadas `O(1)`.
+
+## 📊 Benchmark de Execução (Prova de Conceito)
+
+Abaixo está o resultado real obtido na execução do pipeline de cálculo para múltiplos vínculos contratuais (Mensalista e Horista), validando a resolução simultânea de **fórmulas dinâmicas (`NCalc`)**, **classes compiladas (Eventos (`IEventClassCompiled`) e Variáveis (`IVariableClassCompiled`))**, **teto previdenciário** e **cadeia de dependências tributárias (`IN001` -> `DE015`; `IN002`  -> `DE018`)**:
+
+```text
+|----------------------------------------------------------------------------------------------------|                                                                
+|                                       REPORT PAYROLL ENGINE                                        |                                                                
+| Generation Mode: Monthly                          Payment Date: 05/11/2026                         |                                                                
+|----------------------------------------------------------------------------------------------------|                                                                
+|                          Performing calculations for the company (No. 1)                           |                                                                
+|----------------------------------------------------------------------------------------------------|                                                                
+|                            Performing calculation for Employee (No. 1)                             |                                                                
+|----------------------------------------------------------------------------------------------------|                                                                
+|                                                |         Earning         |        Deduction        |
+| Event    | Description                         | Reference  | Value      | Reference  | Value      |
+|----------------------------------------------------------------------------------------------------|
+| PR001    | Salary Base                         |      30,00 |   5.000,29 |            |            |
+| PR002    | Overtime 50%                        |      10,15 |     349,42 |            |            |
+| PR020    | Allowance                           |       1,00 |     800,00 |            |            |
+| PR030    | Vacation                            |      20,00 |   3.333,53 |            |            |
+| PR031    | Vacation OneThird                   |       0,00 |   1.111,18 |            |            |
+| PR050    | Extra Bonus                         |       2,00 |     333,35 |            |            |
+| DE001    | Absences Deduction                  |            |            |       3,00 |     151,92 |
+| DE015    | INSS                                |            |            |      14,00 |     837,78 |
+| DE018    | IRRF                                |            |            |      22,50 |     329,27 |
+|----------------------------------------------------------------------------------------------------|
+|  Base INSS |  Base IRRF |  Base FGTS |  Fund FGTS |       Earning |     Deduction |     Net Salary |
+|  10.442,50 |   5.197,79 |   9.794,42 |     783,55 |     10.927,77 |      1.318,97 |       9.608,80 |
+|----------------------------------------------------------------------------------------------------|
+|                            Performing calculation for Employee (No. 2)                             |
+|----------------------------------------------------------------------------------------------------|
+|                                                |         Earning         |        Deduction        |
+| Event    | Description                         | Reference  | Value      | Reference  | Value      |
+|----------------------------------------------------------------------------------------------------|
+| PR001    | Salary Base                         |     200,00 |  10.128,00 |            |            |
+| PR003    | Overtime 75%                        |       5,30 |     487,41 |            |            |
+| DE015    | INSS                                |            |            |      14,00 |     837,78 |
+| DE018    | IRRF                                |            |            |      27,50 |   1.803,89 |
+| IN020    | Test: No Incidence Base             |       0,00 |      15,85 |            |            |
+| ID002    | Test: Heath Care                    |       1,00 |     526,67 |            |            |
+|----------------------------------------------------------------------------------------------------|
+|  Base INSS |  Base IRRF |  Base FGTS |  Fund FGTS |       Earning |     Deduction |     Net Salary |
+|  10.615,41 |  10.615,41 |  10.615,41 |     849,23 |     10.615,41 |      2.641,67 |       7.973,74 |
+|----------------------------------------------------------------------------------------------------|
+
+
+|----------------------------------------------------------------------------------------------------|
+|                                            Occurrences                                             |
+|----------------------------------------------------------------------------------------------------|
+| Enterprise | Employee   | Event    | Description                         | Message                 |
+|----------------------------------------------------------------------------------------------------|
+| 1          | 2          | ID001    | Test: Failure PayrollCalculation    | No processed            |
+|----------------------------------------------------------------------------------------------------|
+```
+
+### Precisão Contábil e Padronização de Arredondamento
+
+Em motores de cálculo de folha de pagamento, a ausência de uma regra centralizada de arredondamento (misturando `MidpointRounding.ToEven`, `AwayFromZero`, truncamentos manuais ou valores não arredondados) gera divergências de centavos entre os eventos do holerite, as bases acumuladoras (`IN001`, `IN002`, `IN003`) e os encargos tributários.
+
+Para eliminar essa classe de falha por design, a engine encapsula o arredondamento diretamente nos *Layer Supertypes* (`EventClassCompiled.SetValue` e `VariableClassCompiled.SetValue`) por meio do utilitário `HelperPayrollCalculation.PayrollRoundValue`:
+
+* **`Standard` (`MidpointRounding.AwayFromZero`):** Padrão contábil aplicado automaticamente às rubricas gerais e variáveis de cálculo.
+* **`Taxes` (Truncamento na 2ª casa decimal):** Aplicado automaticamente aos eventos mapeados no catálogo tributário (`TaxEventCodeCatalog`, como INSS `5102` e IRRF `5220`), assegurando conformidade fiscal.
+* **`ZeroDecimalPlaces` / `NoRound`:** Suporte explícito para referências inteiras ou preservação de precisão intermediária.
+
+
+## 📂 Documentação Adicional
+* Para guias de instalação, comandos do .NET CLI e setup do ambiente local, consulte o [CONTRIBUTING.md](./CONTRIBUTING.md).
+* Para detalhes aprofundados sobre a engenharia de parsing matemático e tratamento de expressões, consulte o [Guia do Motor de Cálculos (docs/matheval-engine.md)](./docs/matheval-engine.md).
